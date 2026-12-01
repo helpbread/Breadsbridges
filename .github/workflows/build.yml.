@@ -1,0 +1,30 @@
+name: Build mod
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Put files in the right folders
+        run: |
+          mkdir -p src/main/java/dev/bridgeclient
+          mkdir -p src/main/resources/assets/bridgeclient/lang
+          mkdir -p gradle/wrapper
+          mv Bridge*.java src/main/java/dev/bridgeclient/
+          mv fabric.mod.json src/main/resources/
+          mv en_us.json src/main/resources/assets/bridgeclient/lang/
+          mv gradle-wrapper.jar gradle-wrapper.properties gradle/wrapper/
+      - run: chmod +x gradlew
+      - run: ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bridgeclient-jar
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
