@@ -16,10 +16,13 @@ jobs:
           mkdir -p src/main/java/dev/bridgeclient
           mkdir -p src/main/resources/assets/bridgeclient/lang
           mkdir -p gradle/wrapper
-          mv Bridge*.java src/main/java/dev/bridgeclient/
-          mv fabric.mod.json src/main/resources/
-          mv en_us.json src/main/resources/assets/bridgeclient/lang/
-          mv gradle-wrapper.jar gradle-wrapper.properties gradle/wrapper/
+          for base in BridgeClient BridgeConfig BridgeController BridgeMode BridgeScreen; do
+            newest=$(ls -1 "$base.java" "$base "*.java 2>/dev/null | sed -E 's/.*\(([0-9]+)\)\.java$/\1 &/; t; s/^/0 /' | sort -n | tail -1 | cut -d' ' -f2-)
+            cp "$newest" "src/main/java/dev/bridgeclient/$base.java"
+          done
+          cp fabric.mod.json src/main/resources/
+          cp en_us.json src/main/resources/assets/bridgeclient/lang/
+          cp gradle-wrapper.jar gradle-wrapper.properties gradle/wrapper/
       - run: chmod +x gradlew
       - run: ./gradlew build
       - uses: actions/upload-artifact@v4
