@@ -14,6 +14,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -28,6 +29,10 @@ public final class BridgeController {
 	private static final Direction[] ORDER = {
 		Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP
 	};
+
+	/** Cha-Cha rhythm: place, place twice, place (lengths in beats, sides alternate each segment). */
+	private static final int[] CHACHA_PATTERN = {1, 2, 1};
+	private static final int CHACHA_PATTERN_SUM = 4;
 
 	private static BridgeMode active = null;
 	private static int ticks = 0;
@@ -49,6 +54,8 @@ public final class BridgeController {
 		ticks = 0;
 		cooldown = 0;
 		bridgeY = Integer.MIN_VALUE;
+		// Clear keys left pressed by the previous mode.
+		KeyBinding.updatePressedStates();
 	}
 
 	public static void stop() {
@@ -99,9 +106,27 @@ public final class BridgeController {
 				o.jumpKey.setPressed(p.isOnGround());
 				o.sneakKey.setPressed(false);
 			}
-			case CHACHA, BREEZILY -> {
-				int period = active == BridgeMode.CHACHA ? 3 : 6;
-				boolean left = (ticks / period) % 2 == 0;
+			case CHACHA -> {
+				int step = BridgeConfig.chaChaStep;
+				int cycle = CHACHA_PATTERN_SUM * step;
+				int cycles = ticks / cycle;
+				int t = ticks % cycle;
+				int seg = 0;
+				int acc = 0;
+				while (t >= acc + CHACHA_PATTERN[seg] * step) {
+					acc += CHACHA_PATTERN[seg] * step;
+					seg++;
+				}
+				boolean left = (cycles * CHACHA_PATTERN.length + seg) % 2 == 0;
+				o.forwardKey.setPressed(false);
+				o.backKey.setPressed(true);
+				o.leftKey.setPressed(left);
+				o.rightKey.setPressed(!left);
+				o.sneakKey.setPressed(false); // no edge sneaking in Cha-Cha
+				o.useKey.setPressed(true);    // hold the place button
+			}
+			case BREEZILY -> {
+				boolean left = (ticks / 6) % 2 == 0;
 				o.forwardKey.setPressed(false);
 				o.backKey.setPressed(true);
 				o.leftKey.setPressed(left);
@@ -111,17 +136,29 @@ public final class BridgeController {
 		}
 
 		if (BridgeConfig.aimPitch) {
-			p.setPitch(MathHelper.lerp(0.35f, p.getPitch(), 78f));
+			if (active == BridgeMode.CHACHA) {
+				// Lock the real camera down so the crosshair stays on the bridge edge.
+				p.setPitch(80f);
+			} else {
+				p.setPitch(MathHelper.lerp(0.35f, p.getPitch(), 78f));
+			}
 		}
 
 		if (cooldown > 0) {
 			cooldown--;
 		} else {
-			BlockPos target = null;
-			if (w.getBlockState(cur).isReplaceable()) target = cur;
-			else if (predAir) target = pred;
-			if (target != null && placeAt(mc, p, w, target)) {
-				cooldown = BridgeConfig.placeDelay;
+			// In Cha-Cha the held place button does the work while the crosshair is on a block;
+			// the manual placement below only fills in when the crosshair misses.
+			boolean heldPlaceWorks = active == BridgeMode.CHACHA
+				&& mc.crosshairTarget != null
+				&& mc.crosshairTarget.getType() == HitResult.Type.BLOCK;
+			if (!heldPlaceWorks) {
+				BlockPos target = null;
+				if (w.getBlockState(cur).isReplaceable()) target = cur;
+				else if (predAir) target = pred;
+				if (target != null && placeAt(mc, p, w, target)) {
+					cooldown = BridgeConfig.placeDelay;
+				}
 			}
 		}
 

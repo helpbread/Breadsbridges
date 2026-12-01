@@ -14,6 +14,8 @@ public final class BridgeConfig {
 
 	/** Ticks to wait between block placements (0 to 5). */
 	public static int placeDelay = 0;
+	/** Ticks per Cha-Cha beat (2 to 6). Lower is faster. */
+	public static int chaChaStep = 3;
 	/** Switch to a block in the hotbar automatically. */
 	public static boolean autoSwitch = true;
 	/** Gently tilt the camera down while bridging. */
@@ -29,6 +31,7 @@ public final class BridgeConfig {
 			JsonObject o = GSON.fromJson(Files.readString(FILE), JsonObject.class);
 			if (o == null) return;
 			if (o.has("placeDelay")) placeDelay = Math.max(0, Math.min(5, o.get("placeDelay").getAsInt()));
+			if (o.has("chaChaStep")) chaChaStep = Math.max(2, Math.min(6, o.get("chaChaStep").getAsInt()));
 			if (o.has("autoSwitch")) autoSwitch = o.get("autoSwitch").getAsBoolean();
 			if (o.has("aimPitch")) aimPitch = o.get("aimPitch").getAsBoolean();
 			if (o.has("showHud")) showHud = o.get("showHud").getAsBoolean();
@@ -41,6 +44,7 @@ public final class BridgeConfig {
 		try {
 			JsonObject o = new JsonObject();
 			o.addProperty("placeDelay", placeDelay);
+			o.addProperty("chaChaStep", chaChaStep);
 			o.addProperty("autoSwitch", autoSwitch);
 			o.addProperty("aimPitch", aimPitch);
 			o.addProperty("showHud", showHud);

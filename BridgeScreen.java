@@ -45,7 +45,7 @@ public class BridgeScreen extends Screen {
 		hits.clear();
 		ctx.fill(0, 0, width, height, OVERLAY);
 
-		int pw = 320, ph = 296;
+		int pw = 320, ph = 360;
 		int px = (width - pw) / 2, py = (height - ph) / 2;
 
 		// Panel + header
@@ -90,22 +90,12 @@ public class BridgeScreen extends Screen {
 		y = toggleRow(ctx, mouseX, mouseY, px, y, pw, "Show on-screen badge", BridgeConfig.showHud,
 			() -> BridgeConfig.showHud = !BridgeConfig.showHud);
 
-		// Place delay stepper
-		int rx = px + 10, rw = pw - 20;
-		ctx.fill(rx, y, rx + rw, y + 22, BROWN_DARK);
-		ctx.drawText(textRenderer, "Place delay (ticks)", rx + 10, y + 7, WHITE, false);
-		int bx = rx + rw - 90;
-		boolean hMinus = mouseX >= bx && mouseX < bx + 20 && mouseY >= y + 2 && mouseY < y + 20;
-		boolean hPlus = mouseX >= bx + 70 && mouseX < bx + 90 && mouseY >= y + 2 && mouseY < y + 20;
-		ctx.fill(bx, y + 2, bx + 20, y + 20, hMinus ? BROWN_HOVER : BROWN);
-		ctx.drawText(textRenderer, "-", bx + 8, y + 7, WHITE, false);
-		String val = String.valueOf(BridgeConfig.placeDelay);
-		ctx.drawText(textRenderer, val, bx + 45 - textRenderer.getWidth(val) / 2, y + 7, WHITE, false);
-		ctx.fill(bx + 70, y + 2, bx + 90, y + 20, hPlus ? BROWN_HOVER : BROWN);
-		ctx.drawText(textRenderer, "+", bx + 77, y + 7, WHITE, false);
-		hits.add(new Hit(bx, y + 2, 20, 18, () -> BridgeConfig.placeDelay = Math.max(0, BridgeConfig.placeDelay - 1)));
-		hits.add(new Hit(bx + 70, y + 2, 20, 18, () -> BridgeConfig.placeDelay = Math.min(5, BridgeConfig.placeDelay + 1)));
-		y += 30;
+		y = stepperRow(ctx, mouseX, mouseY, px, y, pw, "Place delay (ticks)", BridgeConfig.placeDelay,
+			() -> BridgeConfig.placeDelay = Math.max(0, BridgeConfig.placeDelay - 1),
+			() -> BridgeConfig.placeDelay = Math.min(5, BridgeConfig.placeDelay + 1));
+		y = stepperRow(ctx, mouseX, mouseY, px, y, pw, "Cha-Cha beat (lower = faster)", BridgeConfig.chaChaStep,
+			() -> BridgeConfig.chaChaStep = Math.max(2, BridgeConfig.chaChaStep - 1),
+			() -> BridgeConfig.chaChaStep = Math.min(6, BridgeConfig.chaChaStep + 1));
 
 		String hint = "Rebind keys in Options > Controls > Bridge Client";
 		ctx.drawText(textRenderer, hint, px + (pw - textRenderer.getWidth(hint)) / 2, py + ph - 14, DIM, false);
@@ -119,6 +109,25 @@ public class BridgeScreen extends Screen {
 		chip(ctx, rx + rw - 54, y + 2, 44, 18, on ? "ON" : "OFF", on);
 		hits.add(new Hit(rx, y, rw, rh, action));
 		return y + rh + 4;
+	}
+
+	private int stepperRow(DrawContext ctx, int mx, int my, int px, int y, int pw, String label, int value,
+	                       Runnable minus, Runnable plus) {
+		int rx = px + 10, rw = pw - 20;
+		ctx.fill(rx, y, rx + rw, y + 22, BROWN_DARK);
+		ctx.drawText(textRenderer, label, rx + 10, y + 7, WHITE, false);
+		int bx = rx + rw - 90;
+		boolean hMinus = mx >= bx && mx < bx + 20 && my >= y + 2 && my < y + 20;
+		boolean hPlus = mx >= bx + 70 && mx < bx + 90 && my >= y + 2 && my < y + 20;
+		ctx.fill(bx, y + 2, bx + 20, y + 20, hMinus ? BROWN_HOVER : BROWN);
+		ctx.drawText(textRenderer, "-", bx + 8, y + 7, WHITE, false);
+		String val = String.valueOf(value);
+		ctx.drawText(textRenderer, val, bx + 45 - textRenderer.getWidth(val) / 2, y + 7, WHITE, false);
+		ctx.fill(bx + 70, y + 2, bx + 90, y + 20, hPlus ? BROWN_HOVER : BROWN);
+		ctx.drawText(textRenderer, "+", bx + 77, y + 7, WHITE, false);
+		hits.add(new Hit(bx, y + 2, 20, 18, minus));
+		hits.add(new Hit(bx + 70, y + 2, 20, 18, plus));
+		return y + 26;
 	}
 
 	private void chip(DrawContext ctx, int x, int y, int w, int h, String text, boolean on) {
