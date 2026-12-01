@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "bridgeclient",
+  "version": "${version}",
+  "name": "Bridge Client",
+  "description": "Auto-bridging with Ninja, Telly, Cha-Cha and Breezily modes.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.bridgeclient.BridgeClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

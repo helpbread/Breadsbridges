@@ -1,0 +1,9 @@
+{
+  "category.bridgeclient": "Bridge Client",
+  "key.bridgeclient.menu": "Open Menu",
+  "key.bridgeclient.stop": "Stop Bridging",
+  "key.bridgeclient.ninja": "Toggle Ninja Bridge",
+  "key.bridgeclient.telly": "Toggle Telly Bridge",
+  "key.bridgeclient.chacha": "Toggle Cha-Cha Bridge",
+  "key.bridgeclient.breezily": "Toggle Breezily Bridge"
+}
